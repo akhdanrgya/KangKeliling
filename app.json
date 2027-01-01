@@ -1,36 +1,36 @@
 {
   "expo": {
-    "name": "garudaHacks5",
-    "slug": "garudaHacks5",
-    "version": "1.0.0",
+    "name": "KangKeliling",
+    "slug": "kangkeliling",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
-    "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/images/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
+    "scheme": "kangkeliling",
+    "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kangkeliling.app"
     },
     "android": {
+      "package": "com.kangkeliling.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#14213D"
       }
     },
-    "web": {
-      "bundler": "metro",
-      "output": "static",
-      "favicon": "./assets/images/favicon.png"
-    },
+    "web": { "output": "single", "favicon": "./assets/images/favicon.png" },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      ["expo-splash-screen", { "backgroundColor": "#14213D", "image": "./assets/images/splash.png", "imageWidth": 220 }],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "KangKeliling memakai lokasimu untuk menunjukkan pedagang terdekat dan rutenya. Kalau kamu berjualan, lokasimu tampil di peta selama kamu keliling."
+        }
+      ]
     ],
-    "experiments": {
-      "typedRoutes": true
-    }
+    "experiments": { "typedRoutes": true }
   }
 }

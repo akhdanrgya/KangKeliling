@@ -1,0 +1,36 @@
+# Backend lokal KangKeliling: docker compose up -d --build
+name: kangkeliling
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: kang
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-kang-lokal}
+      POSTGRES_DB: kangkeliling
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kang -d kangkeliling"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  api:
+    build: ./server
+    environment:
+      DATABASE_URL: postgres://kang:${DB_PASSWORD:-kang-lokal}@db:5432/kangkeliling
+      # Isi pedagang contoh dan gerakkan mereka di peta. Set DEMO=0 untuk mematikan.
+      DEMO: ${DEMO:-1}
+      # Titik tengah pedagang contoh (lat,lng). Ganti ke daerahmu.
+      DEMO_CENTER: ${DEMO_CENTER:--6.2300,106.8530}
+    ports:
+      - "4000:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db-data:
