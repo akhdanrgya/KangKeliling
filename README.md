@@ -1,50 +1,63 @@
-# Welcome to your Expo app 👋
+# KangKeliling
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Cari abang keliling di sekitarmu: lihat posisinya langsung di peta, cek menu dan harganya, lalu ikuti rutenya.
 
-## Get started
+## Yang bisa dilakukan
 
-1. Install dependencies
+- **Peta realtime.** Abang yang lagi keliling muncul dengan bunyi khasnya dan bergerak langsung.
+- **Area ramai.** Peta berwarna sesuai jumlah pedagang dalam radius 300 m: kuning 2, oranye 3–4, merah 5 atau lebih.
+- **Rute.** Jalan kaki atau kendaraan, dan dihitung ulang kalau abangnya pindah.
+- **Katalog.** Cari nama abang atau menu, saring per jenis, urut dari yang terdekat.
+- **Mode pedagang.** Buka lapak, atur menu, lalu tekan "Mulai keliling".
 
-   ```bash
-   npm install
-   ```
+Peta dan katalog bisa dibuka tanpa akun. Akun dipakai untuk berjualan dan memberi nilai.
 
-2. Start the app
+## Menjalankan
 
-   ```bash
-    npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Butuh Docker dan Node 24.
 
 ```bash
-npm run reset-project
+docker compose up -d --build
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Tekan `w` untuk web, atau pindai kode QR dengan Expo Go. HP dan laptop harus satu WiFi, dan firewall laptop harus mengizinkan port 4000 dan 8081.
 
-## Learn more
+Saat pertama jalan, 12 pedagang contoh muter di sekitar Tebet, Jakarta. Untuk memindahkan atau mematikannya, salin `.env.example` ke `.env`, ubah `DEMO_CENTER` atau `DEMO`, lalu ulangi `docker compose up -d`.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Susunan
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+| Folder | Isi |
+| --- | --- |
+| `src/app` | Layar (Expo Router) |
+| `src/components` | Komponen tampilan dan peta |
+| `src/state` | Sesi, lokasi, pedagang realtime, rute |
+| `src/lib` | Logika murni: jarak, area ramai, format, klien API |
+| `server/src` | API Fastify, WebSocket, skema Postgres |
 
-## Join the community
+### Cara kerja lokasi realtime
 
-Join our community of developers creating universal apps.
+1. HP pedagang mengirim posisi lewat WebSocket `/live` tiap bergeser sekitar 10 m, dan tiap 30 detik saat diam.
+2. Server menyimpan posisi terakhir di memori dan menyebarkan perubahannya paling banyak sekali per detik.
+3. Postgres ditulis tiap 10 detik, supaya posisi tetap ada setelah server dinyalakan ulang.
+4. Pedagang yang tidak terdengar selama 3 menit otomatis turun dari peta.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### Privasi
+
+- Posisi pembeli tidak dikirim ke server KangKeliling. Saat meminta rute, titik awal dan tujuan dikirim ke server rute OpenStreetMap.
+- Posisi pedagang hanya ada selama ia keliling. Begitu berhenti, posisinya dihapus dan riwayatnya tidak disimpan.
+
+## Tes
+
+```bash
+npm test
+npm run typecheck
+cd server && npm install && npm test   # API harus sedang jalan
+```
+
+## Batasan saat ini
+
+- Posisi pedagang terkirim selama aplikasinya terbuka. Pelacakan di latar belakang butuh development build.
+- Gambar peta (OpenFreeMap) dan rute (OSRM milik FOSSGIS) masih lewat internet. Server rute itu untuk pemakaian ringan, jadi pasang sendiri sebelum rilis lewat `EXPO_PUBLIC_ROUTE_URL`.
+- API lokal memakai HTTP. Untuk rilis, taruh di belakang HTTPS.
